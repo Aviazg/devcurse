@@ -1,0 +1,15 @@
+name: CI
+
+on:
+ push, pull_request:
+
+ jobes:
+  build-and-test:
+  runs-on :ubuntu-latest
+  steps:
+-   uses: actions/setup-pythhon@v5
+    with:
+     python-version'3.11' :
+-   run: pip install -r requirements.txt
+-   run:flake8 .
+-   run: pytest -q
