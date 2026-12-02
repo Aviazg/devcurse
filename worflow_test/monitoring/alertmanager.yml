@@ -1,0 +1,22 @@
+# מפגש 9 — תצורת Alertmanager
+#
+# זה הרכיב שמקבל את ההתראה מ-Prometheus ומחליט לאן לשלוח אותה.
+# התצורה כאן היא המינימום שעובד: מסלול אחד, יעד אחד.
+#
+# ה-webhook מצביע על כתובת דמה בכוונה. המטרה בתרגיל היא לראות
+# שההתראה **עוברת** מ-Prometheus ל-Alertmanager ומופיעה בממשק
+# שב-http://localhost:9093 — ולא לקבל הודעה בפועל.
+#
+# בסביבה אמיתית מחליפים את ה-receiver הזה ב-slack_configs
+# או ב-email_configs, ואז ההתראה מגיעה לערוץ או לתיבת דואר.
+
+route:
+  receiver: default
+
+receivers:
+  - name: default
+    webhook_configs:
+      - url: http://localhost:5001/alerts
+        # אין מאזין בכתובת הזו, ולכן השליחה תיכשל — וזה בסדר.
+        # send_resolved שולח גם הודעה כשהבעיה נפתרה.
+        send_resolved: true

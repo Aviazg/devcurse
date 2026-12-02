@@ -1,0 +1,42 @@
+# מפגש 9 — מערך הניטור
+#
+# שלושה שירותים, שלוש תפקידים:
+#   prometheus   — אוסף מטריקות ומחשב כללי התראה
+#   grafana      — מצייר את מה ש-Prometheus אסף
+#   alertmanager — מקבל התראות מ-Prometheus ושולח אותן ליעד
+#
+# להרצה:
+#   docker compose up -d
+# לכיבוי:
+#   docker compose down
+#
+# לפני שמריצים — ודאו שהרצתם terraform destroy בסוף מפגש 8.
+# ראו README.
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      # התצורה וקובץ הכללים מחוברים מבחוץ, בקריאה בלבד (ro).
+      # ככה אפשר לערוך אותם על המחשב ולהריץ restart, בלי לבנות image חדשה.
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro

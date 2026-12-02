@@ -1,0 +1,46 @@
+# מפגש 7 — צינור CI
+#
+# זה הצינור שאתם בונים במודול 2 ומרחיבים במודול 3. הקובץ כאן הוא פתרון
+# לייחוס: נסו קודם לכתוב אותו בעצמכם, ואז השוו.
+#
+# שימו לב לסדר השלבים: Checkout → Install → Lint → Test → Build.
+# הבדיקות הזולות רצות ראשונות, והבנייה — שהיא היקרה — רק אחריהן.
+# צינור שבונה image ואז מגלה שהבדיקות נכשלו סתם בזבז זמן.
+#
+# מה שאין כאן בכוונה: השלבים של דחיפה ל-Registry ושל deploy (מודול 3).
+# הם דורשים סודות במאגר — DOCKERHUB_USERNAME ו-DOCKERHUB_TOKEN —
+# ובלעדיהם הצינור היה נצבע אדום אצל כל מי שרק הוריד את המאגר.
+# לכן הם לא פעילים כברירת מחדל. במודול 3 מוסיפים אותם ידנית.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        run: flake8 .
+
+      - name: Test
+        run: pytest -q
+
+      # הבנייה מתויגת ב-SHA של ה-commit ולא ב-1.0: ככה לכל הרצה
+      # יש תג ייחודי, ואפשר לדעת בדיוק איזה קוד נמצא בתוך כל image.
+      - name: Build Docker image
+        run: docker build -t flask-demo:${{ github.sha }} .

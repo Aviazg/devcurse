@@ -1,0 +1,18 @@
+# פייתון
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Terraform — state ותיקיית העבודה לא נכנסים ל-Git אף פעם
+.terraform/
+*.tfstate
+*.tfstate.*
+secrets.auto.tfvars
+
+# סודות — הקובץ הזה נוצר מקומית ממפגש 6 ולא נדחף
+secret.yaml
+
+# מערכת הפעלה
+.DS_Store

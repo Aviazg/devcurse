@@ -1,0 +1,24 @@
+# מפגש 6 — HorizontalPodAutoscaler
+#
+# דורש שני דברים כדי לעבוד:
+#   1. resources.requests.cpu ב-Deployment (יש — 50m)
+#   2. metrics-server מותקן באשכול (ראו שלב 0.3 בדף המעבדה)
+# בלי אחד מהם, עמודת TARGETS תציג <unknown> במקום אחוז.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: flask-demo
+spec:
+  scaleTargetRef:          # את מי ה-HPA מנהל
+    apiVersion: apps/v1
+    kind: Deployment
+    name: flask-demo
+  minReplicas: 2           # בסיס גם ברגיעה
+  maxReplicas: 10          # תקרה — מגן על המחשב שלכם
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50   # היעד: 50% מ-requests.cpu

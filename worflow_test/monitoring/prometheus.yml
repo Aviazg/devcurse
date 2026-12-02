@@ -1,0 +1,38 @@
+# מפגש 9 — תצורת Prometheus
+
+global:
+  # כל 15 שניות Prometheus יעבור על כל היעדים ויאסוף מטריקות.
+  scrape_interval: 15s
+
+# ---------------------------------------------------------------------------
+# שני הבלוקים הבאים לא מופיעים במצגת, והם הסיבה שכלל התראה בכלל מגיע לאנשהו.
+# ההסבר המלא ב-README, בסעיף "למה ההתראה שלי לא הגיעה לאף אחד".
+# ---------------------------------------------------------------------------
+
+# בלי rule_files, קובץ הכללים שכתבתם הוא סתם קובץ על הדיסק.
+# Prometheus לא סורק תיקיות מעצמו — צריך להצביע לו.
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+# ובלי הבלוק הזה, Prometheus יראה את ההתראה דולקת בממשק שלו
+# ולא ישלח אותה לשום מקום.
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  # Prometheus אוסף מטריקות גם על עצמו. יעד טוב לבדוק שהכל עובד.
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+
+  # והיעד האמיתי — האפליקציה שלנו.
+  # host.docker.internal הוא השם שבו container פונה למחשב המאחסן.
+  # 8080 הוא הפורט שמיפינו במפגש 4 (-p 8080:5000).
+  - job_name: flask-app
+    static_configs:
+      - targets:
+          - host.docker.internal:8080

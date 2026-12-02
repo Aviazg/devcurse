@@ -1,0 +1,38 @@
+# מפגש 5 — Deployment בסיסי
+# מריץ 3 עותקים של אפליקציית ה-Flask שבנינו במפגש 4.
+#
+# חשוב: ה-image נבנית מקומית (docker build), ולכן:
+#   - התג הוא 1.0 ולא latest
+#   - imagePullPolicy הוא IfNotPresent
+# בלי שני אלה Kubernetes ינסה למשוך מ-Docker Hub ותקבלו ImagePullBackOff.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-demo
+  labels:
+    app: flask-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: flask-demo
+  template:
+    metadata:
+      labels:
+        app: flask-demo
+    spec:
+      containers:
+        - name: flask-demo
+          image: flask-demo:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          # requests נדרשות כדי שה-HPA יוכל לחשב אחוז עומס (מפגש 6).
+          # 50m = 5% מליבה אחת — ערך נמוך בכוונה, כדי שהתרגיל יגיב.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

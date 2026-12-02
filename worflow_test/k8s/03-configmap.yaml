@@ -1,0 +1,11 @@
+# מפגש 6 — ConfigMap
+# הגדרות רגילות, לא רגישות. אין בעיה שהערכים כאן גלויים,
+# ולכן הקובץ הזה כן נכנס ל-Git.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  APP_MODE: "production"
+  APP_GREETING: "Hello from ConfigMap"
+  LOG_LEVEL: "info"

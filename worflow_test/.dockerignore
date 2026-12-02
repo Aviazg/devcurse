@@ -1,0 +1,27 @@
+# מפגש 4 — מה לא נשלח ל-build context
+#
+# כל מה שמופיע כאן לא נשלח בכלל ל-Docker בזמן build.
+# התוצאה: build מהיר יותר, image קטנה יותר, ובלי קבצים מקומיים
+# שאין להם שום עסק בתוך ה-container.
+
+# Git
+.git
+.gitignore
+
+# פייתון מקומי
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# חומר של מפגשים אחרים — לא נדרש לבניית האפליקציה
+k8s/
+terraform/
+monitoring/
+.github/
+labs/
+
+# תיעוד וזבל של מערכת ההפעלה
+README.md
+.DS_Store

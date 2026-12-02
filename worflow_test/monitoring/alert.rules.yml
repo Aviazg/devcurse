@@ -1,0 +1,20 @@
+# מפגש 9 — כללי התראה
+#
+# הקובץ הזה מחובר ל-Prometheus דרך rule_files שב-prometheus.yml.
+# בלי אותה שורה, הכלל כאן לעולם לא ייטען.
+
+groups:
+  - name: app
+    rules:
+      # אחוז השגיאות: כמה מהבקשות חזרו עם קוד 5xx, מתוך כל הבקשות.
+      # מודדים יחס ולא מספר מוחלט — 10 שגיאות מתוך מיליון בקשות זה בריא,
+      # 10 שגיאות מתוך 20 בקשות זה שריפה.
+      - alert: HighErrorRate
+        expr: sum(rate(flask_http_request_total{status=~"5.."}[5m])) / sum(rate(flask_http_request_total[5m])) > 0.05
+        # ה-for הוא ההגנה מפני רעש: הכלל צריך להיות אמיתי חמש דקות רצופות
+        # לפני שההתראה נשלחת. קפיצה של שנייה אחת לא תעיר אף אחד.
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "יותר מ-5% מהבקשות מחזירות שגיאת שרת בחמש הדקות האחרונות"

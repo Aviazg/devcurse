@@ -1,0 +1,49 @@
+# מפגש 6 — אותו Deployment, עם הגדרות וסודות מוזרקים מבחוץ
+#
+# שימו לב: ה-image לא השתנתה בכלל. אותה image בדיוק,
+# רק שעכשיו היא מקבלת הגדרות מ-ConfigMap וסוד מ-Secret בזמן ריצה.
+# זה כל הרעיון של הפרדת הגדרות מהקוד.
+#
+# להריץ רק אחרי שיצרתם את app-config ואת db-secret,
+# אחרת ה-Pods ייכשלו ב-CreateContainerConfigError.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-demo
+  labels:
+    app: flask-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: flask-demo
+  template:
+    metadata:
+      labels:
+        app: flask-demo
+    spec:
+      containers:
+        - name: flask-demo
+          image: flask-demo:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          # כל המפתחות מה-ConfigMap הופכים למשתני סביבה בבת אחת
+          envFrom:
+            - configMapRef:
+                name: app-config
+          # והסוד — מפתח בודד, בהפניה. הערך עצמו לא מופיע כאן,
+          # ולכן הקובץ הזה בטוח ב-Git.
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

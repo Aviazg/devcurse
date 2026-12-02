@@ -1,0 +1,15 @@
+# מפגש 5 — Service
+# נותן כתובת יציבה אחת מול שלושת ה-Pods, ומאזן עומסים ביניהם.
+# ClusterIP = כתובת פנימית בתוך האשכול. ניגש אליה מבחוץ עם kubectl port-forward.
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: flask-demo      # חייב להתאים ל-labels של ה-Pods ב-Deployment
+  ports:
+    - name: http
+      port: 5000         # הפורט של ה-Service
+      targetPort: 5000   # הפורט שבתוך ה-container (Flask מאזין על 5000)
