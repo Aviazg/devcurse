@@ -28,7 +28,10 @@ def test_home_returns_text():
     response = client.get("/")
     assert len(response.data) > 0
 
-
+def test_home_says_hello_ci():
+     client = app.test_client()
+     response = client.get("/")
+     assert response.data == b"Hello CI!"
 # ---------------------------------------------------------------------------
 # תרגיל למי שרוצה לראות צינור אדום (מפגש 7, מודול 2):
 #
