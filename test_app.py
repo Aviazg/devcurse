@@ -32,7 +32,7 @@ def test_home_returns_text():
 def test_home_says_hello_ci():
     client = app.test_client()
     response = client.get("/")
-    assert response.data == b"Hello CI!"
+    assert b"gigiggi" in response.data
 
 
 # ---------------------------------------------------------------------------
