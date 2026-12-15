@@ -42,17 +42,20 @@ jobs:
 
       # הבנייה מתויגת ב-SHA של ה-commit ולא ב-1.0: ככה לכל הרצה
       # יש תג ייחודי, ואפשר לדעת בדיוק איזה קוד נמצא בתוך כל image.
+      - name: Build Docker image
+        run: docker build -t flask-demo:${{ github.sha }} .
+
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/flask-demo:${{ github.sha }} .
+        run: docker build -t ${{ vars.DOCKERHUB_USERNAME }}/flask-demo:${{ github.sha }} .
 
       - name: Push Docker image
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/flask-demo:${{ github.sha }}
+        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/flask-demo:${{ github.sha }}
 
 
 
