@@ -44,3 +44,18 @@ jobs:
       # יש תג ייחודי, ואפשר לדעת בדיוק איזה קוד נמצא בתוך כל image.
       - name: Build Docker image
         run: docker build -t flask-demo:${{ github.sha }} .
+
+      - name: log in to Docker HUB
+        uses: docker/login-action@v3
+        with:
+          username:${{ seceret.DOCKERHUB_USERNEME }}
+          password:{{ seceret.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        run: |
+          docker build -t $USER/flask-demo:${{ github.sha }} .
+          docker push $USER/flask-demo:${{ github.sha }}
+        env:
+          USER:${{ seceret.DOCKERHUB_USERNEME }}
+
+
